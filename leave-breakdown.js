@@ -434,9 +434,11 @@ const ANNUAL_ACCRUAL_EVENTS = {
 // Jan–Oct: +1 on the 1st of each month. Nov: +1. Dec: +2 on the 1st,
 // +1 more on the 31st. Total = 10 + 1 + 2 + 1 = 14 shares/yr.
 admin: monthlyEvents([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]).concat([{ month: 11, day: 31, shares: 1 }]),
-// Jan–Oct: +1 on the 1st of each month. Nov: +2. Dec: +2 on the 1st,
-// +1 more on the 31st. Total = 10 + 2 + 2 + 1 = 15 shares/yr.
-lecturer: monthlyEvents([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2]).concat([{ month: 11, day: 31, shares: 1 }]),
+// Paid in arrears, matching the Staff Leave Breakdown spreadsheet:
+// nothing on 1 Jan, +1 on the 1st of each month Feb–Oct, +2 on 1 Nov,
+// +2 on 1 Dec. Total = 9 + 2 + 2 = 13 shares/yr. Set the staff
+// member's AnnualEntitlement to 13 so 1 share = 1 day.
+lecturer: monthlyEvents([0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2]),
 // Unchanged: +1 Jan–May, +2 Jun–Dec, all on the 1st. 19 shares/yr.
 gm: monthlyEvents([1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2]),
 "part-timer": [] // no accrual
@@ -453,7 +455,7 @@ gm: monthlyEvents([1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2]),
 // ANNUAL_ACCRUAL_EVENTS if the schedule ever changes.
 const ANNUAL_ACCRUAL_HINTS = {
 admin: "Annual leave accrues in stages, in proportion to your configured entitlement: 1 share releases on the 1st of each month (Jan–Nov), 2 shares on 1 Dec, and a final share on 31 Dec (14 shares across the year).",
-lecturer: "Annual leave accrues in stages, in proportion to your configured entitlement: 1 share releases on the 1st of each month (Jan–Oct), 2 shares on 1 Nov, 2 shares on 1 Dec, and a final share on 31 Dec (15 shares across the year).",
+lecturer: "Annual leave accrues in arrears, in proportion to your configured entitlement: nothing on 1 Jan, 1 share on the 1st of each month (Feb–Oct), 2 shares on 1 Nov and 2 shares on 1 Dec (13 shares across the year).",
 gm: "Annual leave accrues in stages, in proportion to your configured entitlement: 1 share releases on the 1st of each month (Jan–May), 2 shares on the 1st of each month (Jun–Dec) (19 shares across the year).",
 "part-timer": "No annual leave accrual applies — this form is used for record purposes only."
 };
