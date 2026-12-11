@@ -1,4 +1,4 @@
-const CACHE_NAME = "leave-form-cache-v19";
+const CACHE_NAME = "leave-form-cache-v20";
 const ASSETS = [
   "./",
   "./index.html",

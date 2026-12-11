@@ -14,8 +14,11 @@
 // a schedule that varies by role (Admin, Lecturer, GM, part-timer) — see
 // ANNUAL_ACCRUAL_EVENTS below for the exact release dates/amounts for
 // each role. A configured entitlement scales every release proportionally
-// (see accruedAnnual() below). Unpaid/Hospitalize have no entitlement,
-// they're just running totals.
+// (see accruedAnnual() below). Hospitalize leave is a flat yearly pool
+// of HOSPITALIZE_ENTITLEMENT_DEFAULT days (7) with NO carry-over: it
+// resets every 1 January, so balance = 7 − days taken this year (see
+// hospitalizeBalance() below). Unpaid has no entitlement, it's just a
+// running total.
 //
 // Access control:
 // Every request to the backend must carry a signed token obtained by
@@ -505,6 +508,24 @@ if (new Date(y, ev.month, ev.day) <= asOf) shares += ev.shares;
 return Math.round(shares * sharesPerDay * 2) / 2;
 }
 
+// Hospitalisation leave: 7 days per calendar year for every staff member,
+// never carried forward. StaffConfig has no hospitalisation column today;
+// if a numeric HospitalizeEntitlement field is ever added for a
+// (staff, year) row it is used instead, otherwise the default applies.
+const HOSPITALIZE_ENTITLEMENT_DEFAULT = 7;
+
+function hospitalizeEntitlement(cfg) {
+const raw = cfg ? cfg.HospitalizeEntitlement : undefined;
+if (raw === undefined || raw === null || String(raw).trim() === "") return HOSPITALIZE_ENTITLEMENT_DEFAULT;
+const n = Number(raw);
+return isFinite(n) && n >= 0 ? n : HOSPITALIZE_ENTITLEMENT_DEFAULT;
+}
+
+function hospitalizeBalance(cfg, entries) {
+const taken = (entries || []).reduce(function (a, e) { return a + (Number(e.HospitalizeDays) || 0); }, 0);
+return hospitalizeEntitlement(cfg) - taken;
+}
+
 function render() {
 const staff = currentStaff();
 const year = currentYear();
@@ -523,6 +544,7 @@ let annualBal = Number(cfg.AnnualCarryForward || 0) + accruedAnnual(cfg.AnnualEn
 let sickBal = Number(cfg.SickCarryForward || 0) + Number(cfg.SickEntitlement || 0);
 let unpaidTotal = 0;
 let hospitalizeTotal = 0;
+const hospitalizeEnt = hospitalizeEntitlement(cfg);
 
 ledgerBody.innerHTML = "";
 entries.forEach(function (e) {
@@ -567,6 +589,7 @@ ledgerSummary.innerHTML =
 "<div class=\"admin-row\"><strong>Sick Leave Balance</strong> &nbsp; " + sickBal + " day(s)</div>" +
 "<div class=\"admin-row\"><strong>Unpaid Leave Taken (this year)</strong> &nbsp; " + unpaidTotal + " day(s)</div>" +
 "<div class=\"admin-row\"><strong>Hospitalize Leave Taken (this year)</strong> &nbsp; " + hospitalizeTotal + " day(s)</div>" +
+"<div class=\"admin-row\"><strong>Hospitalize Leave Balance</strong> &nbsp; " + hospitalizeBalance(cfg, entries) + " day(s) <span class=\"hint\">(" + hospitalizeEnt + " per year, no carry-over)</span></div>" +
 "</div>" + annualNote;
 }
 
