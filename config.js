@@ -72,8 +72,8 @@ const LEAVE_FORM_CONFIG = {
 // branch they're based at (drives the CC list above — see
 // emailCcByBranch), and their role, which drives the Annual Leave
 // accrual schedule on the Staff Leave Breakdown page (see
-// ANNUAL_ACCRUAL_SHAPES in leave-breakdown.js):
-//   - "lecturer"    — +1 day/month Jan–Sep, +2 day/month Oct–Dec (15/yr)
+// ANNUAL_ACCRUAL_EVENTS in leave-breakdown.js):
+//   - "lecturer"    — in arrears: 0 on 1 Jan, +1 on the 1st Feb–Oct, +2 on 1 Nov, +2 on 1 Dec (13/yr)
 //   - "admin"       — +1 day/month Jan–Oct, +2 day/month Nov–Dec (14/yr)
 //   - "gm"          — +1 day/month Jan–May, +2 day/month Jun–Dec (19/yr),
 //                     currently just Sharon (General Manager)
